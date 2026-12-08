@@ -57,42 +57,42 @@
     var bob = Math.sin(this.anim) * (Math.hypot(this.vx, this.vy) > 20 ? 2 : 0.6);
     // Bayangan
     ctx.fillStyle = 'rgba(0,0,0,0.28)';
-    ctx.beginPath(); ctx.ellipse(this.x, this.y + 13, 12, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(this.x, this.y + 17, 15, 6, 0, 0, Math.PI * 2); ctx.fill();
     var cy = this.y + bob * 0.4;
     // Kaki (dua titik kecil, bergantian saat lari)
-    var step = Math.sin(this.anim) * 5;
+    var step = Math.sin(this.anim) * 6;
     ctx.fillStyle = '#111';
-    ctx.beginPath(); ctx.arc(this.x - 5 + step * 0.4, this.y + 12, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(this.x + 5 - step * 0.4, this.y + 12, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(this.x - 6 + step * 0.4, this.y + 16, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(this.x + 6 - step * 0.4, this.y + 16, 3.5, 0, Math.PI * 2); ctx.fill();
     // Badan (kostum)
     ctx.fillStyle = t.shirt;
-    ctx.beginPath(); ctx.arc(this.x, cy, 12, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = t.trim; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(this.x, cy, 12, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(this.x, cy, 17, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = t.trim; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(this.x, cy, 17, 0, Math.PI * 2); ctx.stroke();
     // Nomor punggung
     ctx.fillStyle = '#fff';
-    ctx.font = 'bold 11px Verdana'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold 15px Verdana'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(String(this.num), this.x, cy + 0.5);
     // Kepala
     ctx.fillStyle = '#f2c89b';
-    ctx.beginPath(); ctx.arc(this.x, cy - 15, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(this.x, cy - 20, 9.5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#222';
-    ctx.beginPath(); ctx.arc(this.x, cy - 17, 7, Math.PI, 0); ctx.fill();
+    ctx.beginPath(); ctx.arc(this.x, cy - 22, 9.5, Math.PI, 0); ctx.fill();
     // Cincin pemain yang dikontrol
     if (this.controlled) {
       ctx.strokeStyle = '#ffd94d'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(this.x, this.y + 2, 19, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(this.x, this.y + 2, 24, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = '#ffd94d';
       ctx.beginPath();
-      ctx.moveTo(this.x, this.y - 34); ctx.lineTo(this.x - 6, this.y - 44); ctx.lineTo(this.x + 6, this.y - 44);
+      ctx.moveTo(this.x, this.y - 40); ctx.lineTo(this.x - 6, this.y - 52); ctx.lineTo(this.x + 6, this.y - 52);
       ctx.closePath(); ctx.fill();
     }
     // Bar stamina kecil di atas pemain yang dikontrol / saat sprint
     if (this.controlled) {
       ctx.fillStyle = 'rgba(0,0,0,0.55)';
-      ctx.fillRect(this.x - 16, this.y - 52, 32, 5);
+      ctx.fillRect(this.x - 20, this.y - 60, 40, 5);
       ctx.fillStyle = this.stamina > 30 ? '#7dff6a' : '#ff5a4d';
-      ctx.fillRect(this.x - 15, this.y - 51, 30 * this.stamina / 100, 3);
+      ctx.fillRect(this.x - 19, this.y - 59, 38 * this.stamina / 100, 3);
     }
   };
 
@@ -126,11 +126,19 @@
     var shift = (ball.x - P.cx) * 0.35;
     var tx = p.homeX + shift * TEAMS[p.team].dir;
     var ty = p.homeY + (ball.y - P.cy) * 0.25;
-    // Penyerang maju saat tim menguasai bola
+    // Lari tanpa bola: penyerang maju saat tim menguasai bola
     if (ball.owner && ball.owner.team === p.team && (p.role === 'FW' || p.role === 'MF')) {
-      tx += TEAMS[p.team].dir * 90;
+      var run = offBallRun(p, ball);
+      tx = run.x; ty = run.y;
     }
     p.moveToward(tx, ty, dt, 0.75);
+  }
+  // Lari tanpa bola ke ruang kosong di depan (membuka jalur operan).
+  function offBallRun(p, ball) {
+    return {
+      x: p.homeX + (ball.x - P.cx) * 0.35 * TEAMS[p.team].dir + TEAMS[p.team].dir * 90,
+      y: p.homeY + (ball.y - P.cy) * 0.25
+    };
   }
   // Lawan: pemain terdekat mengejar bola (pressing), sisanya jaga zona.
   function opponentAI(p, ball, players, dt) {
@@ -148,9 +156,7 @@
       if (d < nd) { nd = d; nearest = q; }
     }
     if (nearest === p) {
-      // Pressing: kejar bola langsung (bukan titik di depannya — kalau tidak,
-      // penekan berhenti 30px sebelum bola dan tak pernah merebut).
-      p.moveToward(ball.x, ball.y, dt, 1.0);
+      pressBallCarrier(p, ball, dt);
     } else {
       // Jaga zona antara bola dan gawang sendiri
       var gx3 = TEAMS[p.team].dir > 0 ? P.x : P.right;
@@ -159,19 +165,30 @@
       p.moveToward(tx, ty, dt, 0.8);
     }
   }
+  // Pressing: penekan terdekat kejar pembawa bola langsung (bukan titik di
+  // depannya — kalau tidak, penekan berhenti 30px sebelum bola dan tak pernah
+  // merebut).
+  function pressBallCarrier(p, ball, dt) {
+    p.moveToward(ball.x, ball.y, dt, 1.0);
+  }
   // Kiper tim pemain (saat lawan menyerang)
   function keeperAI(p, ball, dt) {
     var gx = TEAMS[p.team].dir > 0 ? P.x + 26 : P.right - 26;
-    // Bola lepas melaju ke gawang: kiper keluar memotong bola
+    if (keeperDive(p, ball, dt)) return;
+    var gy = P.cy + Math.max(-44, Math.min(44, (ball.y - P.cy) * 0.45));
+    p.moveToward(gx, gy, dt, 0.95);
+  }
+  // Kiper keluar memotong bola lepas yang melaju ke gawang (diving save).
+  function keeperDive(p, ball, dt) {
+    var gx = TEAMS[p.team].dir > 0 ? P.x + 26 : P.right - 26;
     if (!ball.owner && Math.abs(ball.y - P.cy) < 90) {
       var towardGoal = (TEAMS[p.team].dir > 0 && ball.vx < -80) || (TEAMS[p.team].dir < 0 && ball.vx > 80);
       if (towardGoal && Math.abs(ball.x - gx) < 260) {
         p.moveToward(ball.x, ball.y, dt, 1.05);
-        return;
+        return true;
       }
     }
-    var gy = P.cy + Math.max(-44, Math.min(44, (ball.y - P.cy) * 0.45));
-    p.moveToward(gx, gy, dt, 0.95);
+    return false;
   }
 
   window.SoccerPlayers = {

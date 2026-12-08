@@ -90,15 +90,30 @@
       ctx.beginPath(); ctx.arc(gx, PITCH.cy + PITCH.goalHalf, 5, 0, Math.PI * 2); ctx.fill();
     });
     // Papan nama stadion di strip tribun atas (di luar papan skor tengah)
-    ctx.fillStyle = 'rgba(0,0,0,0.45)';
-    ctx.fillRect(8, 12, 132, 22);
-    ctx.fillRect(W - 158, 12, 150, 22);
+    ctx.fillStyle = 'rgba(0,0,0,0.78)';
+    ctx.fillRect(8, 12, 140, 22);
+    ctx.fillRect(W - 196, 12, 188, 22);
     ctx.fillStyle = '#ffd94d';
-    ctx.font = 'bold 12px Verdana';
+    ctx.font = 'bold 11px Verdana';
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText('STADION GARUDA', 14, 23);
     ctx.textAlign = 'right';
-    ctx.fillText('5v5  •  2 x 2 MENIT', W - 14, 23);
+    ctx.fillText('5v5  •  2 x 2 MENIT', W - 18, 23);
+    // Bendera sudut (penanda area)
+    [[PITCH.x, PITCH.y], [PITCH.x, PITCH.bottom], [PITCH.right, PITCH.y], [PITCH.right, PITCH.bottom]].forEach(function (c) {
+      ctx.strokeStyle = '#ffd94d'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(c[0], c[1] - 16); ctx.stroke();
+      ctx.fillStyle = '#d21f2b';
+      ctx.beginPath();
+      ctx.moveTo(c[0], c[1] - 16); ctx.lineTo(c[0] + 11, c[1] - 12); ctx.lineTo(c[0], c[1] - 8);
+      ctx.closePath(); ctx.fill();
+    });
+    // Vignette lembut: tepi lapangan sedikit lebih gelap (kedalaman)
+    var vg = ctx.createRadialGradient(PITCH.cx, PITCH.cy, PITCH.h * 0.45, PITCH.cx, PITCH.cy, PITCH.w * 0.62);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.16)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(PITCH.x, PITCH.y, PITCH.w, PITCH.h);
   }
 
   window.SoccerPitch = { W: W, H: H, PITCH: PITCH, inPitch: inPitch, goalCrossed: goalCrossed, drawPitch: drawPitch };

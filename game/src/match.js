@@ -57,8 +57,7 @@
     this.banner = 'GOOOL! ' + window.SoccerPlayers.TEAMS[team].name + ' CETAK GOL!';
     window.SoccerAudio.goal();
     var gx = team === 0 ? P.right : P.x;
-    window.SoccerCrowd.burst(gx, P.cy, 160);
-    window.SoccerCrowd.burst(P.cx, P.cy - 100, 80);
+    window.SoccerCrowd.crowdCheerOnGoal(gx, P.cy);
   };
   Match.prototype.update = function (dt) {
     this.phaseT += dt;

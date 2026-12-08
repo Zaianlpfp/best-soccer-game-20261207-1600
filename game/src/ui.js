@@ -6,7 +6,7 @@
   var TEAMS = window.SoccerPlayers.TEAMS;
 
   function drawScoreboard(ctx, match) {
-    var bw = 460, bx = (W - bw) / 2, by = 4, bh = 52;
+    var bw = 520, bx = (W - bw) / 2, by = 4, bh = 58;
     ctx.fillStyle = 'rgba(8,28,16,0.92)';
     ctx.beginPath();
     ctx.roundRect(bx, by, bw, bh, 8);
@@ -15,32 +15,32 @@
     ctx.stroke();
     ctx.textBaseline = 'middle';
     // Nama tim kiri (merah) + skor + jam + nama tim kanan (teal)
-    ctx.font = 'bold 15px Verdana';
+    ctx.font = 'bold 17px Verdana';
     ctx.textAlign = 'right';
     ctx.fillStyle = '#ff8a8a';
-    ctx.fillText(TEAMS[0].short, bx + 128, by + 18);
+    ctx.fillText(TEAMS[0].short, bx + 140, by + 19);
     ctx.textAlign = 'left';
     ctx.fillStyle = '#7de3e1';
-    ctx.fillText(TEAMS[1].short, bx + bw - 128, by + 18);
-    ctx.font = 'bold 24px Verdana';
+    ctx.fillText(TEAMS[1].short, bx + bw - 140, by + 19);
+    ctx.font = 'bold 28px Verdana';
     ctx.textAlign = 'center';
     ctx.fillStyle = '#fff';
-    ctx.fillText(match.score[0] + '  -  ' + match.score[1], W / 2, by + 17);
+    ctx.fillText(match.score[0] + '  -  ' + match.score[1], W / 2, by + 18);
     // Jam di dalam papan skor (baris kedua)
-    ctx.font = 'bold 11px Verdana';
+    ctx.font = 'bold 12px Verdana';
     ctx.fillStyle = '#ffd94d';
-    ctx.fillText(match.clockText() + '  •  BABAK ' + match.half, W / 2, by + 41);
+    ctx.fillText(match.clockText() + '  •  BABAK ' + match.half, W / 2, by + 44);
     // Kotak warna tim di ujung papan
     ctx.fillStyle = TEAMS[0].shirt;
-    ctx.fillRect(bx + 8, by + 8, 18, 20);
+    ctx.fillRect(bx + 8, by + 8, 20, 24);
     ctx.fillStyle = TEAMS[1].shirt;
-    ctx.fillRect(bx + bw - 26, by + 8, 18, 20);
+    ctx.fillRect(bx + bw - 28, by + 8, 20, 24);
   }
 
   function drawControlsHint(ctx, controlled) {
     ctx.font = '11px Verdana';
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fillStyle = 'rgba(0,0,0,0.78)';
     ctx.fillRect(8, H - 26, 560, 20);
     ctx.fillStyle = '#eaf6ec';
     ctx.fillText('WASD gerak  •  X operan  •  Spasi tembak  •  Shift sprint  •  Klik oper / Shift+Klik tembak', 14, H - 16);

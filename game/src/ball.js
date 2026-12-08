@@ -8,7 +8,7 @@
     this.x = P.cx; this.y = P.cy;
     this.vx = 0; this.vy = 0;
     this.z = 0; this.vz = 0;        // tinggi bola saat melambung
-    this.r = 9;
+    this.r = 12;
     this.trail = [];                // jejak gerak (untuk keterbacaan saat cepat)
     this.owner = null;              // pemain yang menguasai bola
     this.lastTouch = null;
@@ -63,7 +63,7 @@
       for (i = 1; i < this.trail.length; i++) {
         tp = this.trail[i];
         ctx.strokeStyle = 'rgba(255,255,255,' + (0.55 * tp.a).toFixed(2) + ')';
-        ctx.lineWidth = 2 + 5 * tp.a;
+        ctx.lineWidth = 3 + 6 * tp.a;
         ctx.beginPath();
         ctx.moveTo(this.trail[i - 1].x, this.trail[i - 1].y - (this.trail[i - 1].z || 0) * 0.55);
         ctx.lineTo(tp.x, tp.y - tp.z * 0.55);
@@ -81,13 +81,13 @@
     ctx.strokeStyle = '#222'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(this.x, by, this.r, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = '#222';
-    ctx.beginPath(); ctx.arc(this.x - 2, by - 1, 2.6, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(this.x + 4, by + 3, 1.8, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(this.x + 3, by - 4, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(this.x - 3, by - 1, 3.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(this.x + 5, by + 4, 2.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(this.x + 4, by - 5, 2.4, 0, Math.PI * 2); ctx.fill();
     // Cincin tinggi saat melambung
     if (this.z > 12) {
       ctx.strokeStyle = 'rgba(255,217,77,0.9)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(this.x, by, this.r + 4, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(this.x, by, this.r + 5, 0, Math.PI * 2); ctx.stroke();
     }
   };
 

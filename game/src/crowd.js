@@ -18,25 +18,31 @@
   var FANS = [];
   var COLORS = ['#ffd94d', '#ff6b6b', '#6bcBff', '#ffffff', '#ff9f43', '#c56cf0', '#7dff6a'];
   (function build() {
-    var i, x, y, c;
-    // Tribun atas (y 8..56) dan bawah (y 584..632), kiri-kanan tribun samping
-    for (i = 0; i < 260; i++) {
-      x = 20 + rand() * (W - 40);
-      y = 10 + rand() * 44;
-      c = COLORS[(rand() * COLORS.length) | 0];
-      FANS.push({ x: x, y: y, c: c, ph: rand() * Math.PI * 2, sp: 6 + rand() * 5 });
+    var i, x, y, c, row;
+    // Tribun atas & bawah: penonton duduk berbaris (5 baris tiap tribun),
+    // bukan titik acak — supaya terbaca sebagai tribun, bukan noise.
+    var rowsTop = [12, 22, 32, 42, 52];
+    var rowsBottom = [592, 602, 612, 622, 632];
+    for (row = 0; row < rowsTop.length; row++) {
+      for (x = 18; x < W - 14; x += 11) {
+        y = rowsTop[row] + (rand() - 0.5) * 4;
+        c = COLORS[(rand() * COLORS.length) | 0];
+        FANS.push({ x: x + (rand() - 0.5) * 5, y: y, c: c, ph: rand() * Math.PI * 2, sp: 6 + rand() * 5 });
+      }
     }
-    for (i = 0; i < 260; i++) {
-      x = 20 + rand() * (W - 40);
-      y = 588 + rand() * 40;
-      c = COLORS[(rand() * COLORS.length) | 0];
-      FANS.push({ x: x, y: y, c: c, ph: rand() * Math.PI * 2, sp: 6 + rand() * 5 });
+    for (row = 0; row < rowsBottom.length; row++) {
+      for (x = 18; x < W - 14; x += 11) {
+        y = rowsBottom[row] + (rand() - 0.5) * 4;
+        c = COLORS[(rand() * COLORS.length) | 0];
+        FANS.push({ x: x + (rand() - 0.5) * 5, y: y, c: c, ph: rand() * Math.PI * 2, sp: 6 + rand() * 5 });
+      }
     }
-    for (i = 0; i < 60; i++) {
+    // Tribun samping: kolom-kolom vertikal
+    for (i = 0; i < 46; i++) {
       y = 70 + rand() * (H - 140);
       c = COLORS[(rand() * COLORS.length) | 0];
-      FANS.push({ x: 12 + rand() * 36, y: y, c: c, ph: rand() * Math.PI * 2, sp: 6 + rand() * 5 });
-      FANS.push({ x: W - 48 + rand() * 36, y: y, c: c, ph: rand() * Math.PI * 2, sp: 6 + rand() * 5 });
+      FANS.push({ x: 14 + rand() * 32, y: y, c: c, ph: rand() * Math.PI * 2, sp: 6 + rand() * 5 });
+      FANS.push({ x: W - 46 + rand() * 32, y: y, c: c, ph: rand() * Math.PI * 2, sp: 6 + rand() * 5 });
     }
   })();
 
@@ -62,20 +68,31 @@
     }
   }
 
+  // Sorakan gol: penonton melompat + konfeti dari dua titik (gawang & tengah).
+  function crowdCheerOnGoal(gx, gy) {
+    burst(gx, P.cy, 160);
+    burst(P.cx, P.cy - 100, 80);
+  }
+
   // excitement 0..1 (0 tenang, 1 gol baru saja terjadi). t = waktu render (detik).
   function draw(ctx, excitement, t) {
     var i, f, jump;
-    // Latar tribun
+    // Latar tribun + garis baris (tribun bertingkat)
     ctx.fillStyle = '#173a24';
     ctx.fillRect(0, 0, W, P.y - 8);
     ctx.fillRect(0, P.bottom + 8, W, H - P.bottom - 8);
     ctx.fillRect(0, P.y - 8, P.x - 8, P.h + 16);
     ctx.fillRect(P.right + 8, P.y - 8, W - P.right - 8, P.h + 16);
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+    ctx.lineWidth = 1;
+    [12, 22, 32, 42, 52, 592, 602, 612, 622, 632].forEach(function (ry) {
+      ctx.beginPath(); ctx.moveTo(0, ry + 5); ctx.lineTo(W, ry + 5); ctx.stroke();
+    });
     for (i = 0; i < FANS.length; i++) {
       f = FANS[i];
-      jump = excitement > 0.05 ? Math.abs(Math.sin(t * f.sp + f.ph)) * 14 * excitement : 0;
+      jump = excitement > 0.05 ? Math.abs(Math.sin(t * f.sp + f.ph)) * 16 * excitement : 0;
       ctx.fillStyle = f.c;
-      ctx.beginPath(); ctx.arc(f.x, f.y - jump, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(f.x, f.y - jump, 4, 0, Math.PI * 2); ctx.fill();
     }
     // Konfeti
     for (i = 0; i < confetti.length; i++) {
@@ -88,5 +105,5 @@
     }
   }
 
-  window.SoccerCrowd = { draw: draw, burst: burst, updateConfetti: updateConfetti };
+  window.SoccerCrowd = { draw: draw, burst: burst, updateConfetti: updateConfetti, crowdCheerOnGoal: crowdCheerOnGoal };
 })();

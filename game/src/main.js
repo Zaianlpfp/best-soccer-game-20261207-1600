@@ -61,7 +61,8 @@
     }
     return best;
   }
-  function doPass(from, tx, ty) {
+  // Operan terobosan: oper ke depan arah lari penerima (membuka ruang).
+  function passThroughBall(from, tx, ty) {
     if (!from || ball.owner !== from || from.kickCd > 0) return false;
     var ax = tx - from.x, ay = ty - from.y, ad = Math.hypot(ax, ay) || 1;
     var recv = bestReceiver(from, ax / ad, ay / ad);
@@ -78,7 +79,8 @@
     match.passes[from.team]++;
     return true;
   }
-  function doShoot(from, tx, ty) {
+  // Tembakan melambung: bola naik (vz) lalu jatuh ke sudut gawang.
+  function shootRisingBall(from, tx, ty) {
     if (!from || ball.owner !== from || from.kickCd > 0) return false;
     var dx = tx - from.x, dy = ty - from.y, d = Math.hypot(dx, dy) || 1;
     var spread = (Math.random() - 0.5) * 26; // sedikit variasi arah
@@ -97,8 +99,8 @@
     return { x: team === 0 ? P.right + 6 : P.x - 6, y: P.cy + (Math.random() - 0.5) * 88 };
   }
 
-  input.onPass = function () { if (controlled) doPass(controlled, controlled.x + controlled.faceX * 100, controlled.y + controlled.faceY * 100); };
-  input.onShoot = function () { if (controlled) { var g = goalTarget(0); doShoot(controlled, g.x, g.y); } };
+  input.onPass = function () { if (controlled) passThroughBall(controlled, controlled.x + controlled.faceX * 100, controlled.y + controlled.faceY * 100); };
+  input.onShoot = function () { if (controlled) { var g = goalTarget(0); shootRisingBall(controlled, g.x, g.y); } };
   input.onRestart = function () { match.start(); refreshControlled(); };
   input.onPause = function () { if (match.phase !== 'fulltime') paused = !paused; };
 
@@ -112,13 +114,13 @@
     aiThink -= dt;
     if (dGoal < 300) {
       var g = goalTarget(1);
-      doShoot(p, g.x, g.y);
+      shootRisingBall(p, g.x, g.y);
       return;
     }
     // Ditekan? oper ke rekan
     var presser = nearestTeammate(0, p.x, p.y, true);
     if (presser && Math.hypot(presser.x - p.x, presser.y - p.y) < 55 && aiThink <= 0) {
-      if (doPass(p, p.x + window.SoccerPlayers.TEAMS[1].dir * 100, p.y)) { aiThink = 0.8; return; }
+      if (passThroughBall(p, p.x + window.SoccerPlayers.TEAMS[1].dir * 100, p.y)) { aiThink = 0.8; return; }
     }
     // Dribel ke gawang lawan + hindari penjaga terdekat; sprint kalau tidak ditekan
     // (flag sprint dibiarkan sampai possession() membacanya — jangan di-clear di sini)
@@ -180,9 +182,9 @@
       // Bergerak ke depan gawang lawan (berhenti di depan garis, jangan masuk gawang)
       var moveTarget = { x: P.right - 60, y: P.cy };
       var dGoal = Math.hypot(goalTarget(0).x - controlled.x, goalTarget(0).y - controlled.y);
-      if (dGoal < 300 && autoT <= 0) { var g2 = goalTarget(0); doShoot(controlled, g2.x, g2.y); autoT = 1.5; return; }
+      if (dGoal < 300 && autoT <= 0) { var g2 = goalTarget(0); shootRisingBall(controlled, g2.x, g2.y); autoT = 1.5; return; }
       if (dGoal > 320 && autoT <= 0 && Math.random() < 0.02) {
-        doPass(controlled, controlled.x + 120, controlled.y); autoT = 1.2; return;
+        passThroughBall(controlled, controlled.x + 120, controlled.y); autoT = 1.2; return;
       }
       mv.x = (moveTarget.x - controlled.x); mv.y = (moveTarget.y - controlled.y);
       // Hindari penekan di depan: geser tegak lurus saat lawan menghadang jalur
@@ -214,16 +216,24 @@
     var kmd = players.filter(function (p) { return p.team === 1; });
     function at(p, x, y) { p.x = x; p.y = y; p.vx = 0; p.vy = 0; }
     if (name === 'cover') {
-      // Kickoff selesai, serangan Garuda dari tengah — semua elemen terlihat
+      // Serangan Garuda dari tengah: operan terobosan sedang melayang ke
+      // penyerang yang lari tanpa bola, bek lawan menekan pengoper — semua
+      // elemen terlihat + ada aksi (bola + jejak operan).
       match.phase = 'play'; match.phaseT = 0; match.clock = 83; match.half = 1; match.banner = '';
       at(grd[0], P.x + 26, P.cy);
       at(grd[1], P.x + 170, P.cy - 140); at(grd[2], P.x + 170, P.cy + 140);
-      at(grd[3], P.cx - 90, P.cy + 60); at(grd[4], P.cx + 30, P.cy - 30);
+      at(grd[3], P.cx + 190, P.cy - 70); at(grd[4], P.cx - 40, P.cy + 10);
       at(kmd[0], P.right - 26, P.cy);
       at(kmd[1], P.right - 170, P.cy - 130); at(kmd[2], P.right - 170, P.cy + 130);
-      at(kmd[3], P.cx + 150, P.cy + 40); at(kmd[4], P.cx + 260, P.cy - 60);
-      ball.owner = grd[4];
-      ball.x = grd[4].x + 16; ball.y = grd[4].y;
+      at(kmd[3], P.cx + 30, P.cy + 55); at(kmd[4], P.cx + 260, P.cy - 60);
+      ball.owner = null;
+      ball.x = P.cx + 60; ball.y = P.cy - 25;
+      ball.vx = 520; ball.vy = -140; ball.z = 0;
+      var i;
+      ball.trail = [];
+      for (i = 10; i >= 1; i--) {
+        ball.trail.push({ x: ball.x - ball.vx * 0.016 * i, y: ball.y - ball.vy * 0.016 * i, z: 0, a: (11 - i) / 10 });
+      }
       renderT = 0.6;
     } else if (name === 'pass') {
       // Operan tanah dari MF ke FW + jejak operan terlihat
@@ -245,22 +255,23 @@
       }
       renderT = 0.6;
     } else if (name === 'goal') {
-      // Bola melewati garis gawang kanan — banner GOOL + penonton melompat + konfeti
+      // Bola sudah masuk jaring kanan, kiper terkalahkan di tanah —
+      // banner GOOL + penonton melompat + konfeti besar.
       match.score = [1, 0]; match.phase = 'goal'; match.phaseT = 0.8; match.half = 1; match.clock = 54;
       match.goalScorer = 0;
       match.banner = 'GOOOL! GARUDA MUDA CETAK GOL!';
       match.lastGoalText = 'GOL! GARUDA MUDA';
       at(grd[0], P.x + 26, P.cy);
       at(grd[1], P.x + 220, P.cy - 120); at(grd[2], P.x + 220, P.cy + 120);
-      at(grd[3], P.cx + 60, P.cy + 80); at(grd[4], P.right - 90, P.cy - 30);
-      at(kmd[0], P.right - 10, P.cy + 40);
+      at(grd[3], P.cx + 60, P.cy + 80); at(grd[4], P.right - 120, P.cy - 30);
+      at(kmd[0], P.right - 60, P.cy + 78);
       at(kmd[1], P.right - 140, P.cy - 110); at(kmd[2], P.right - 140, P.cy + 110);
       at(kmd[3], P.cx + 200, P.cy - 40); at(kmd[4], P.cx + 320, P.cy + 60);
       ball.owner = null;
-      ball.x = P.right + 12; ball.y = P.cy - 10;
+      ball.x = P.right + 14; ball.y = P.cy - 12;
       ball.vx = 180; ball.vy = 0; ball.z = 26; ball.vz = 0;
-      window.SoccerCrowd.burst(P.right - 40, P.cy, 90);
-      window.SoccerCrowd.burst(P.cx, P.cy - 80, 50);
+      window.SoccerCrowd.crowdCheerOnGoal(P.right - 40, P.cy);
+      window.SoccerCrowd.burst(P.cx, P.cy - 80, 80);
       renderT = 1.0;
     } else if (name === 'end') {
       // Layar FULL-TIME — pertandingan berakhir
@@ -301,8 +312,8 @@
         if (mv.x || mv.y) { controlled.faceX = mv.x; controlled.faceY = mv.y; }
         var click = input.consumeClick();
         if (click) {
-          if (click.shoot) { var g = { x: click.x, y: click.y }; doShoot(controlled, g.x, g.y); }
-          else doPass(controlled, click.x, click.y);
+          if (click.shoot) { var g = { x: click.x, y: click.y }; shootRisingBall(controlled, g.x, g.y); }
+          else passThroughBall(controlled, click.x, click.y);
         }
       }
     } else if (controlled) {
@@ -388,7 +399,7 @@
       for (i = 0; i < n; i++) { renderT += 0.016; update(0.016); }
       return this.state();
     },
-    shootNow: function () { if (controlled && ball.owner === controlled) { var g = goalTarget(0); return doShoot(controlled, g.x, g.y); } return false; },
-    passNow: function () { if (controlled && ball.owner === controlled) return doPass(controlled, controlled.x + 150, controlled.y); return false; }
+    shootNow: function () { if (controlled && ball.owner === controlled) { var g = goalTarget(0); return shootRisingBall(controlled, g.x, g.y); } return false; },
+    passNow: function () { if (controlled && ball.owner === controlled) return passThroughBall(controlled, controlled.x + 150, controlled.y); return false; }
   };
 })();
