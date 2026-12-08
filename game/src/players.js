@@ -19,6 +19,7 @@
     this.faceX = TEAMS[team].dir; this.faceY = 0; // team = nomor tim (0/1), bukan objek
     this.controlled = false;
     this.kickCd = 0; this.anim = Math.random() * 10;
+    this.diving = false; this.diveAngle = 0; // pose kiper terkalahkan (adegan gol)
   }
   Player.prototype.reset = function (x, y) {
     this.x = x === undefined ? this.homeX : x;
@@ -52,12 +53,38 @@
       ball.vx = 0; ball.vy = 0; ball.z = 0; ball.vz = 0;
     }
   };
+  // Kiper terkalahkan: terbaring miring di tanah setelah diving save gagal.
+  // v3: v2 menaruh kiper BERDIRI di adegan gol, jadi "kiper terkalahkan"
+  // tidak terbaca sama sekali di screenshot. Pose ini hanya dipakai di
+  // adegan gol (setupScene 'goal' mengeset p.diving = true).
+  function drawDivingKeeper(ctx, p, t) {
+    ctx.save();
+    ctx.translate(p.x, p.y + 10);
+    ctx.rotate(p.diveAngle || -1.15);
+    // Badan horizontal (kostum + nomor tetap terbaca)
+    ctx.fillStyle = t.shirt;
+    ctx.beginPath(); ctx.ellipse(0, 0, 21, 11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = t.trim; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 13px Verdana'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(p.num), 0, 0.5);
+    // Kepala di ujung badan + sarung tangan terulur
+    ctx.fillStyle = '#f2c89b';
+    ctx.beginPath(); ctx.arc(25, -3, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#222';
+    ctx.beginPath(); ctx.arc(25, -5, 9, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(30, 8, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
   Player.prototype.draw = function (ctx) {
     var t = TEAMS[this.team];
     var bob = Math.sin(this.anim) * (Math.hypot(this.vx, this.vy) > 20 ? 2 : 0.6);
     // Bayangan
     ctx.fillStyle = 'rgba(0,0,0,0.28)';
     ctx.beginPath(); ctx.ellipse(this.x, this.y + 17, 15, 6, 0, 0, Math.PI * 2); ctx.fill();
+    if (this.diving) { drawDivingKeeper(ctx, this, t); return; }
     var cy = this.y + bob * 0.4;
     // Kaki (dua titik kecil, bergantian saat lari)
     var step = Math.sin(this.anim) * 6;

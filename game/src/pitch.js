@@ -89,8 +89,10 @@
       ctx.beginPath(); ctx.arc(gx, PITCH.cy - PITCH.goalHalf, 5, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(gx, PITCH.cy + PITCH.goalHalf, 5, 0, Math.PI * 2); ctx.fill();
     });
-    // Papan nama stadion di strip tribun atas (di luar papan skor tengah)
-    ctx.fillStyle = 'rgba(0,0,0,0.78)';
+    // Papan nama stadion di strip tribun atas (di luar papan skor tengah).
+    // v3: latar SOLID — v2 pakai rgba 0.78 sehingga titik penonton di
+    // belakangnya tembus dan label terbaca kotor di ukuran kecil.
+    ctx.fillStyle = '#07170d';
     ctx.fillRect(8, 12, 140, 22);
     ctx.fillRect(W - 196, 12, 188, 22);
     ctx.fillStyle = '#ffd94d';

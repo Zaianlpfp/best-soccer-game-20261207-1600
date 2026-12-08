@@ -236,7 +236,8 @@
       }
       renderT = 0.6;
     } else if (name === 'pass') {
-      // Operan tanah dari MF ke FW + jejak operan terlihat
+      // Operan MELAMBUNG dari MF ke FW — bola di udara (z=30: bayangan +
+      // cincin emas) supaya adegan ini beda jelas dari cover (bola tanah).
       match.phase = 'play'; match.phaseT = 0; match.clock = 65; match.half = 2;
       match.score = [1, 0]; match.banner = '';
       at(grd[0], P.x + 26, P.cy);
@@ -247,7 +248,7 @@
       at(kmd[3], P.cx + 60, P.cy - 20); at(kmd[4], P.cx + 300, P.cy + 30);
       ball.owner = null;
       ball.x = P.cx + 20; ball.y = P.cy + 10;
-      ball.vx = 520; ball.vy = -140; ball.z = 0;
+      ball.vx = 520; ball.vy = -140; ball.z = 30; ball.vz = 0;
       var i;
       ball.trail = [];
       for (i = 10; i >= 1; i--) {
@@ -255,8 +256,9 @@
       }
       renderT = 0.6;
     } else if (name === 'goal') {
-      // Bola sudah masuk jaring kanan, kiper terkalahkan di tanah —
-      // banner GOOL + penonton melompat + konfeti besar.
+      // Bola sudah masuk jaring kanan, kiper terkalahkan TERBARING di tanah
+      // (pose diving, v3 — v2 kipernya berdiri), banner GOOOL + penonton
+      // melompat + konfeti besar yang kini digambar di atas lapangan.
       match.score = [1, 0]; match.phase = 'goal'; match.phaseT = 0.8; match.half = 1; match.clock = 54;
       match.goalScorer = 0;
       match.banner = 'GOOOL! GARUDA MUDA CETAK GOL!';
@@ -264,14 +266,16 @@
       at(grd[0], P.x + 26, P.cy);
       at(grd[1], P.x + 220, P.cy - 120); at(grd[2], P.x + 220, P.cy + 120);
       at(grd[3], P.cx + 60, P.cy + 80); at(grd[4], P.right - 120, P.cy - 30);
-      at(kmd[0], P.right - 60, P.cy + 78);
+      at(kmd[0], P.right - 64, P.cy + 34);
+      kmd[0].diving = true; kmd[0].diveAngle = -1.15;
       at(kmd[1], P.right - 140, P.cy - 110); at(kmd[2], P.right - 140, P.cy + 110);
       at(kmd[3], P.cx + 200, P.cy - 40); at(kmd[4], P.cx + 320, P.cy + 60);
       ball.owner = null;
-      ball.x = P.right + 14; ball.y = P.cy - 12;
+      ball.x = P.right + 18; ball.y = P.cy - 12;
       ball.vx = 180; ball.vy = 0; ball.z = 26; ball.vz = 0;
       window.SoccerCrowd.crowdCheerOnGoal(P.right - 40, P.cy);
-      window.SoccerCrowd.burst(P.cx, P.cy - 80, 80);
+      window.SoccerCrowd.burst(P.cx, P.cy - 80, 120);
+      window.SoccerCrowd.burst(P.right - 120, P.cy - 60, 120);
       renderT = 1.0;
     } else if (name === 'end') {
       // Layar FULL-TIME — pertandingan berakhir
@@ -349,6 +353,9 @@
     ctx.fillRect(0, 0, Pitch.W, Pitch.H);
     window.SoccerCrowd.draw(ctx, match.excitement(), renderT);
     Pitch.drawPitch(ctx, renderT);
+    // Konfeti gol di atas rumput tapi DI BAWAH pemain — v3 awal menaruhnya
+    // di atas pemain sehingga kiper yang diving tertutup awan konfeti.
+    window.SoccerCrowd.drawGoalConfetti(ctx);
     // Urutkan gambar berdasar Y (yang di bawah digambar belakangan)
     var drawables = players.slice();
     drawables.sort(function (a, b) { return a.y - b.y; });

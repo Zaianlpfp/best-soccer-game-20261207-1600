@@ -40,7 +40,7 @@
   function drawControlsHint(ctx, controlled) {
     ctx.font = '11px Verdana';
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(0,0,0,0.78)';
+    ctx.fillStyle = 'rgba(0,0,0,0.95)';
     ctx.fillRect(8, H - 26, 560, 20);
     ctx.fillStyle = '#eaf6ec';
     ctx.fillText('WASD gerak  •  X operan  •  Spasi tembak  •  Shift sprint  •  Klik oper / Shift+Klik tembak', 14, H - 16);
